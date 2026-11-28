@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TestoPulse AI — Evaluador Hormonal y Diagnóstico Inteligente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(51, 65, 85, 0.55);
+    }
+    .option-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.6);
+      background: rgba(30, 41, 59, 0.85);
+    }
+    .option-btn.selected {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(59, 130, 246, 0.15));
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    .progress-circle {
+      transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500 selection:text-white">
+
+  <!-- Navbar -->
+  <header class="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-white">TestoPulse <span class="text-sky-400">AI</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">v2.0 Diagnóstico IA</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openAiModal()" class="text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-sky-500/30 flex items-center gap-2 transition">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+          <span>Configurar IA</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- SCREEN 1: WELCOME -->
+    <section id="screen-welcome" class="animate-fade-in">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-semibold mb-6">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+          Evaluación Biométrica por Estilo de Vida + Auditoría IA
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-4">
+          Estima tu perfil de <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-indigo-400">testosterona</span> y detecta tus fugas.
+        </h1>
+
+        <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-8 max-w-2xl">
+          Responde un cuestionario estructurado de <strong class="text-white">30 preguntas clave</strong> sobre sueño, entrenamiento, energía y nutrición. Al finalizar, nuestra <strong class="text-sky-400">IA analizará exactamente en qué estás perdiendo puntos, qué debes mejorar y cómo lograrlo</strong>.
+        </p>
+
+        <!-- Pillars Preview -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+            <div class="text-sky-400 font-bold text-lg mb-1">01</div>
+            <div class="text-sm font-semibold text-white">Sueño y Descanso</div>
+            <div class="text-xs text-slate-400 mt-1">8 preguntas</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+            <div class="text-emerald-400 font-bold text-lg mb-1">02</div>
+            <div class="text-sm font-semibold text-white">Entrenamiento</div>
+            <div class="text-xs text-slate-400 mt-1">8 preguntas</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+            <div class="text-amber-400 font-bold text-lg mb-1">03</div>
+            <div class="text-sm font-semibold text-white">Energía y Ánimo</div>
+            <div class="text-xs text-slate-400 mt-1">7 preguntas</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+            <div class="text-purple-400 font-bold text-lg mb-1">04</div>
+            <div class="text-sm font-semibold text-white">Nutrición y Hábitos</div>
+            <div class="text-xs text-slate-400 mt-1">7 preguntas</div>
+          </div>
+        </div>
+
+        <!-- Disclaimer Box -->
+        <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 mb-8 flex gap-3.5 items-start">
+          <svg class="w-5 h-5 text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+          </svg>
+          <p class="text-xs sm:text-sm text-amber-200/90 leading-relaxed">
+            <strong>Aviso Educativo:</strong> Esta herramienta utiliza un modelo estadístico de hábitos para estimar un rango orientativo. No sustituye un análisis clínico de sangre (testosterona total y libre) ni constituye diagnóstico médico.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-4">
+          <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-base shadow-lg shadow-sky-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Comenzar Evaluación (30 Preguntas)</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+            </svg>
+          </button>
+
+          <button onclick="openAiModal()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm border border-slate-700 transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+            </svg>
+            <span>Generar 30 preguntas nuevas con IA</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: QUIZ -->
+    <section id="screen-quiz" class="hidden animate-fade-in">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <!-- Progress Header -->
+        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400 mb-3">
+          <span id="quiz-category-badge" class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-400 font-semibold border border-sky-500/25">
+            Sueño y Recuperación
+          </span>
+          <span class="font-mono font-semibold text-slate-300">
+            Pregunta <span id="current-q-num" class="text-sky-400">1</span> / <span id="total-q-num">30</span>
+          </span>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-8">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 transition-all duration-300" style="width: 3.33%"></div>
+        </div>
+
+        <!-- Question Text -->
+        <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-white leading-snug mb-6">
+          Cargando pregunta...
+        </h2>
+
+        <!-- Options Container -->
+        <div id="options-container" class="space-y-3 mb-8">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="flex items-center justify-between pt-4 border-t border-slate-800">
+          <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-sm font-medium disabled:opacity-40 disabled:pointer-events-none transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/>
+            </svg>
+            Anterior
+          </button>
+
+          <button id="btn-next" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition flex items-center gap-1.5 cursor-pointer">
+            <span id="btn-next-label">Siguiente</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: RESULTS & AI DIAGNOSTIC -->
+    <section id="screen-results" class="hidden animate-fade-in space-y-6">
+      <!-- Main Score Card -->
+      <div class="glass-card rounded-3xl p-6 sm:p-10 shadow-2xl">
+        <div class="flex flex-col md:flex-row items-center gap-8">
+          <!-- Circular Gauge -->
+          <div class="relative w-44 h-44 flex items-center justify-center shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" stroke="#1e293b" stroke-width="10" fill="none" />
+              <circle id="score-ring" cx="60" cy="60" r="52" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" fill="none"
+                stroke-dasharray="326.72" stroke-dashoffset="326.72" class="progress-circle" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span id="final-score-num" class="text-4xl font-extrabold text-white">0</span>
+              <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">de 100 pts</span>
+            </div>
+          </div>
+
+          <!-- Summary Details -->
+          <div class="flex-grow text-center md:text-left">
+            <div id="result-tier-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30 mb-3">
+              Rango Óptimo
+            </div>
+            <h2 id="result-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+              Nivel Estimado: 650 – 820 ng/dL
+            </h2>
+            <p id="result-description" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Tus hábitos de descanso, entrenamiento y nutrición reflejan un entorno hormonal favorable.
+            </p>
+          </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="mt-8 pt-8 border-t border-slate-800">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-4">Desglose por Pilar Hormonal</h3>
+          <div id="category-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW MODULE: AI DIAGNOSTIC (EN QUÉ ESTÁS PERDIENDO, QUÉ MEJORAR Y CÓMO) -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-sky-500/30 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-72 h-72 bg-sky-500/5 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-bold text-white">Auditoría Inteligente con IA</h3>
+              <p id="ai-diagnostic-subtitle" class="text-xs text-slate-400">Analizando tus 30 respuestas para detectar fugas hormonales...</p>
+            </div>
+          </div>
+
+          <button onclick="runAiDiagnostic(true)" id="btn-refresh-ai" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 text-xs font-semibold border border-sky-500/30 transition flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+            </svg>
+            <span>Recalcular con IA</span>
+          </button>
+        </div>
+
+        <!-- 3 Diagnostic Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Card 1: En qué estás perdiendo -->
+          <div class="bg-rose-950/20 border border-rose-500/30 rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold text-sm">1</span>
+              <h4 class="font-bold text-rose-300 text-base">En qué estás perdiendo</h4>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Hábitos donde perdiste mayor puntuación en tu encuesta:</p>
+            <div id="ai-losing-content" class="text-sm text-slate-200 space-y-2.5 flex-grow">
+              <div class="animate-pulse space-y-2">
+                <div class="h-3 bg-slate-800 rounded w-5/6"></div>
+                <div class="h-3 bg-slate-800 rounded w-4/6"></div>
+                <div class="h-3 bg-slate-800 rounded w-full"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Qué debes mejorar -->
+          <div class="bg-amber-950/20 border border-amber-500/30 rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold text-sm">2</span>
+              <h4 class="font-bold text-amber-300 text-base">Qué debes mejorar</h4>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Objetivos prioritarios para elevar tu entorno hormonal:</p>
+            <div id="ai-improve-content" class="text-sm text-slate-200 space-y-2.5 flex-grow">
+              <div class="animate-pulse space-y-2">
+                <div class="h-3 bg-slate-800 rounded w-5/6"></div>
+                <div class="h-3 bg-slate-800 rounded w-4/6"></div>
+                <div class="h-3 bg-slate-800 rounded w-full"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Cómo lograrlo -->
+          <div class="bg-emerald-950/20 border border-emerald-500/30 rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center gap-2.5 mb-3">
+              <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-sm">3</span>
+              <h4 class="font-bold text-emerald-300 text-base">Cómo hacerlo (Paso a paso)</h4>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Acciones prácticas recomendadas para esta semana:</p>
+            <div id="ai-how-content" class="text-sm text-slate-200 space-y-2.5 flex-grow">
+              <div class="animate-pulse space-y-2">
+                <div class="h-3 bg-slate-800 rounded w-5/6"></div>
+                <div class="h-3 bg-slate-800 rounded w-4/6"></div>
+                <div class="h-3 bg-slate-800 rounded w-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions Footer -->
+      <div class="flex flex-col sm:flex-row gap-4 justify-between items-center pt-2">
+        <button onclick="resetQuiz()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition cursor-pointer">
+          Repetir Cuestionario
+        </button>
+        <p class="text-xs text-slate-500 text-center sm:text-right">
+          Consejo: Puedes conectar tu API Key de Gemini en el botón superior "Configurar IA" para respuestas generativas en vivo.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/70 py-6 text-center text-xs text-slate-500">
+    <p>TestoPulse AI • Proyecto Educativo de Programación Web y Salud Preventiva</p>
+  </footer>
+
+  <!-- MODAL: CONFIGURACIÓN DE IA Y GENERADOR DE PREGUNTAS -->
+  <div id="ai-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-700 animate-fade-in">
+      <div class="flex items-center
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="text-xl font-bold text-white flex items-center gap-2">
+          <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+          </svg>
+          Motor de Inteligencia Artificial
+        </h3>
+        <button onclick="closeAiModal()" class="text-slate-400 hover:text-white p-1 cursor-pointer">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      
+      <p class="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
+        Ingresa tu API Key gratuita de <strong>Google Gemini</strong> para generar encuestas dinámicas de 30 preguntas y recibir diagnósticos personalizados en tiempo real. Si la dejas vacía, la app usará su motor heurístico local integrado.
+      </p>
+      
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Google Gemini API Key (Opcional)</label>
+          <input id="gemini-api-key" type="password" placeholder="AIzaSy..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500" />
+        </div>
+      
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Enfoque para generar 30 preguntas nuevas</label>
+          <select id="ai-focus-select" class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-500">
+            <option value="general">Equilibrado (Sueño, Fuerza, Energía y Nutrición)</option>
+            <option value="gym">Atleta / Hipertrofia y Rendimiento Deportivo</option>
+            <option value="stress">Alto Estrés, Oficina y Recuperación Mental</option>
+            <option value="longevity">Longevidad, Metabolismo y Salud Cardiovascular</option>
+          </select>
+        </div>
+      
+        <div id="ai-modal-status" class="hidden text-xs p-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-300"></div>
+      
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button onclick="saveApiKey()" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-600 transition cursor-pointer">
+            Guardar Key
+          </button>
+          <button onclick="generateDynamicQuestions()" id="btn-gen-questions" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition cursor-pointer">
+            Generar 30 Preguntas IA
+          </button>
+        </div>
+      </div>
+          </div>
+        </div>
+      
+        <!-- JAVASCRIPT LOGIC -->
+        <script>
+          // =========================================================================
+          // 1. BASE DE DATOS DE 30 PREGUNTAS CALIBRADAS
+          // =========================================================================
+          const defaultQuestions = [
+      // PILAR 1: SUEÑO Y RECUPERACIÓN (8 preguntas)
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Cuántas horas duermes en promedio cada noche?",
+        options: [
+          { text: "Menos de 5.5 horas", score: 1 },
+          { text: "Entre 5.5 y 6.5 horas", score: 2 },
+          { text: "Entre 7 y 8.5 horas de forma constante", score: 4 },
+          { text: "Más de 9 horas pero me despierto cansado", score: 2 }
+        ],
+        leakTip: "Dormir menos de 7 horas reduce drásticamente la producción nocturna de testosterona.",
+        improveTip: "Asegurar un bloque continuo de 7.5 a 8 horas de sueño profundo.",
+        actionTip: "Fija una alarma para ir a dormir y apaga pantallas 45 minutos antes."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Con qué frecuencia te despiertas sintiéndote realmente descansado y con energía?",
+        options: [
+          { text: "Casi nunca (0-1 días a la semana)", score: 1 },
+          { text: "A veces (2-3 días a la semana)", score: 2 },
+          { text: "La mayoría de los días (4-5 días)", score: 3 },
+          { text: "Casi todos los días (6-7 días)", score: 4 }
+        ],
+        leakTip: "El sueño fragmentado o superficial impide alcanzar las fases REM necesarias para la síntesis hormonal.",
+        improveTip: "Mejorar la arquitectura y profundidad del sueño nocturno.",
+        actionTip: "Mantén tu habitación completamente oscura y fresca (18°C–20°C)."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Roncas fuerte o te despiertas con sensación de falta de aire o boca muy seca?",
+        options: [
+          { text: "Sí, frecuentemente", score: 1 },
+          { text: "Ocasionalmente", score: 2 },
+          { text: "Rara vez", score: 3 },
+          { text: "Nunca", score: 4 }
+        ],
+        leakTip: "La apnea del sueño o mala respiración nocturna eleva el cortisol y bloquea la testosterona.",
+        improveTip: "Optimizar la oxigenación nocturna y descartar apnea del sueño.",
+        actionTip: "Evita cenas pesadas 3 horas antes de dormir y prueba dormir de lado."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Qué tan consistente es tu hora de acostarte y despertarte entre semana y fines de semana?",
+        options: [
+          { text: "Totalmente irregular (varía más de 3 horas)", score: 1 },
+          { text: "Algo irregular (varía 1.5 a 2 horas)", score: 2 },
+          { text: "Bastante estable (varía menos de 1 hora)", score: 3 },
+          { text: "Muy estricta todos los días", score: 4 }
+        ],
+        leakTip: "El 'jetlag social' desincroniza tu ritmo circadiano y la liberación matutina de hormonas.",
+        improveTip: "Estabilizar tu reloj biológico circadiano.",
+        actionTip: "Despiértate a la misma hora todos los días y recibe 10 min de luz solar al salir."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Usas el teléfono móvil o pantallas brillantes en la cama justo antes de dormir?",
+        options: [
+          { text: "Sí, más de 45 minutos cada noche", score: 1 },
+          { text: "Sí, unos 20-30 minutos", score: 2 },
+          { text: "Solo unos minutos con filtro de luz azul", score: 3 },
+          { text: "No uso pantallas en la cama", score: 4 }
+        ],
+        leakTip: "La luz azul nocturna suprime la melatonina, retrasando el pico hormonal de la madrugada.",
+        improveTip: "Reducir la exposición a luz artificial por la noche.",
+        actionTip: "Activa el modo noche automático a las 20:00 y deja el móvil fuera de tu alcance."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Cómo describirías tu nivel de estrés laboral, académico o personal actual?",
+        options: [
+          { text: "Abrumador y constante", score: 1 },
+          { text: "Alto varios días a la semana", score: 2 },
+          { text: "Moderado y manejable", score: 3 },
+          { text: "Bajo, me siento en control", score: 4 }
+        ],
+        leakTip: "El cortisol crónicamente elevado compite directamente con los precursores de la testosterona.",
+        improveTip: "Bajar los picos diarios de cortisol y tensión nerviosa.",
+        actionTip: "Practica 5 minutos de respiración diafragmática lenta (4s inhalar, 6s exhalar) al terminar tu jornada."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Con qué frecuencia notas erecciones matutinas espontáneas?",
+        options: [
+          { text: "Casi nunca", score: 1 },
+          { text: "1 a 2 veces por semana", score: 2 },
+          { text: "3 a 4 veces por semana", score: 3 },
+          { text: "Casi todas las mañanas", score: 4 }
+        ],
+        leakTip: "La baja frecuencia de respuesta vascular matutina es un marcador temprano de fatiga hormonal o vascular.",
+        improveTip: "Mejorar la circulación sanguínea nocturna y el descanso profundo.",
+        actionTip: "Prioriza el sueño reparador y añade alimentos ricos en nitratos naturales (remolacha, espinacas)."
+      },
+      {
+        category: "Sueño y Recuperación",
+        question: "¿Consumes cafeína (café, bebidas energéticas, pre-entrenos) después de las 3:00 PM?",
+        options: [
+          { text: "Sí, casi todos los días", score: 1 },
+          { text: "3 a 4 veces por semana", score: 2 },
+          { text: "Rara vez", score: 3 },
+          { text: "Nunca, corto la cafeína temprano", score: 4 }
+        ],
+        leakTip: "La cafeína vespertina reduce el sueño profundo incluso si logras quedarte dormido.",
+        improveTip: "Eliminar estimulantes en la segunda mitad del día.",
+        actionTip: "Establece las 14:00 horas como límite máximo para cualquier bebida con cafeína."
+      },
+      
+      // PILAR 2: ENTRENAMIENTO Y FÍSICO (8 preguntas)
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cuántos días a la semana realizas entrenamiento de fuerza (pesas, calistenia, resistencia)?",
+        options: [
+          { text: "0 días (no entreno fuerza)", score: 1 },
+          { text: "1 a 2 días por semana", score: 2 },
+          { text: "3 a 5 días por semana de forma intensa", score: 4 },
+          { text: "7 días sin descanso (sobreentrenamiento)", score: 2 }
+        ],
+        leakTip: "La falta de estímulo mecánico pesado o el exceso sin descanso frenan la respuesta anabólica.",
+        improveTip: "Establecer una rutina óptima de fuerza de 3 a 5 sesiones semanales.",
+        actionTip: "Programa 4 días de entrenamiento de fuerza con al menos 2 días completos de descanso."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Incluyes ejercicios multiarticulares pesados (sentadillas, peso muerto, dominadas, press)?",
+        options: [
+          { text: "No hago ejercicio o solo máquinas ligeras", score: 1 },
+          { text: "Rara vez", score: 2 },
+          { text: "A veces", score: 3 },
+          { text: "Son la base de mi entrenamiento", score: 4 }
+        ],
+        leakTip: "Entrenar solo músculos pequeños genera una respuesta endocrina mínima.",
+        improveTip: "Basar tus sesiones en movimientos compuestos que recluten grandes grupos musculares.",
+        actionTip: "Inicia cada entrenamiento con 1 o 2 ejercicios multiarticulares pesados (6–10 repeticiones)."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cómo estimas tu porcentaje de grasa corporal actual?",
+        options: [
+          { text: "Obesidad / Grasa abdominal muy marcada (+28%)", score: 1 },
+          { text: "Sobrepeso moderado (22% – 27%)", score: 2 },
+          { text: "Promedio saludable (16% – 21%)", score: 3 },
+          { text: "Atlético / Definido (10% – 15%)", score: 4 }
+        ],
+        leakTip: "El exceso de tejido adiposo aumenta la enzima aromatasa, que convierte testosterona en estrógeno.",
+        improveTip: "Reducir el porcentaje de grasa corporal hacia un rango atlético (12%–16%).",
+        actionTip: "Aplica un déficit calórico moderado de 300-400 kcal diarias manteniendo alta la proteína."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cuántos pasos diarios caminas o cuánta actividad física ligera haces fuera del gimnasio?",
+        options: [
+          { text: "Menos de 3,000 pasos (muy sedentario)", score: 1 },
+          { text: "Entre 3,000 y 6,000 pasos", score: 2 },
+          { text: "Entre 6,000 y 9,000 pasos", score: 3 },
+          { text: "Más de 9,000 pasos diarios", score: 4 }
+        ],
+        leakTip: "El sedentarismo prolongado reduce la sensibilidad a la insulina y la salud metabólica.",
+        improveTip: "Aumentar tu movimiento diario no asociado al ejercicio (NEAT).",
+        actionTip: "Camina 10 minutos después de cada comida principal para llegar a 8,000+ pasos diarios."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Has notado pérdida de fuerza o dificultad para ganar músculo en los últimos 6 meses?",
+        options: [
+          { text: "Sí, me siento cada vez más débil", score: 1 },
+          { text: "Estoy totalmente estancado", score: 2 },
+          { text: "Progreso lentamente", score: 3 },
+          { text: "Sigo progresando en cargas o repeticiones", score: 4 }
+        ],
+        leakTip: "El estancamiento prolongado indica falta de sobrecarga progresiva o recuperación insuficiente.",
+        improveTip: "Reactivar la progresión de cargas y la síntesis proteica.",
+        actionTip: "Registra tus pesos en cada sesión y busca sumar 1 repetición o 1 kg cada dos semanas."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Realizas entrenamiento cardiovascular de alta intensidad (HIIT / sprints) ocasionalmente?",
+        options: [
+          { text: "Nunca hago cardio", score: 1 },
+          { text: "Solo cardio muy largo y agotador (+60 min diarios)", score: 2 },
+          { text: "1 a 2 sesiones cortas de alta intensidad a la semana", score: 4 },
+          { text: "Caminatas suaves ocasionales", score: 3 }
+        ],
+        leakTip: "El exceso de cardio de resistencia extenuante eleva el cortisol, mientras que el sedentarismo limita el flujo sanguíneo.",
+        improveTip: "Incorporar sesiones breves de alta intensidad sin exceder el volumen.",
+        actionTip: "Añade 15 minutos de intervalos (30s rápido / 60s suave) 2 veces por semana."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cómo te recuperas muscularmente después de entrenar?",
+        options: [
+          { text: "Me quedo adolorido por 4 o 5 días", score: 1 },
+          { text: "Tardo 3 días en recuperarme", score: 2 },
+          { text: "En 48 horas estoy listo", score: 3 },
+          { text: "Me recupero rápido y con buena energía", score: 4 }
+        ],
+        leakTip: "La inflamación muscular prolongada sugiere déficit de nutrientes o descanso insuficiente.",
+        improveTip: "Acelerar la recuperación neuromuscular post-entrenamiento.",
+        actionTip: "Asegura 1.6–2g de proteína por kg de peso corporal e hidrátate con electrolitos."
+      },
+      {
+        category: "Entrenamiento y Físico",
+        question: "¿Cuánto tiempo pasas sentado de forma continua al día (trabajo, estudio, pantallas)?",
+        options: [
+          { text: "Más de 10 horas al día", score: 1 },
+          { text: "Entre 7 y 9 horas", score: 2 },
+          { text: "Entre 4 y 6 horas", score: 3 },
+          { text: "Menos de 4 horas", score: 4 }
+        ],
+        leakTip: "Estar sentado más de 8 horas al día empeora la circulación pélvica y la sensibilidad metabólica.",
+        improveTip: "Interrumpir los bloques prolongados de sedentarismo.",
+        actionTip: "Levántate 3 minutos cada hora para estirar caderas y caminar."
+      },
+      
+      // PILAR 3: ENERGÍA Y ÁNIMO (7 preguntas)
+      {
+        category: "Energía y Ánimo",
+        question: "¿Cómo describirías tu nivel de energía general a mitad de la tarde (3:00 PM – 5:00 PM)?",
+        options: [
+          { text: "Agotamiento total, necesito dormir", score: 1 },
+          { text: "Bajón fuerte de energía y concentración", score: 2 },
+          { text: "Ligero cansancio manejable", score: 3 },
+          { text: "Energía estable y productiva", score: 4 }
+        ],
+        leakTip: "Los bajones vespertinos severos suelen deberse a picos de glucosa o fatiga adrenal.",
+        improveTip: "Mantener niveles estables de glucosa y energía durante toda la tarde.",
+        actionTip: "Evita almuerzos cargados de harinas refinadas y prioriza proteínas + vegetales."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Cómo está tu impulso, motivación y ambición para afrontar retos diarios?",
+        options: [
+          { text: "Muy bajos, siento apatía constante", score: 1 },
+          { text: "Me cuesta arrancar la mayoría de los días", score: 2 },
+          { text: "Buenos en general", score: 3 },
+          { text: "Altos, me siento determinado y enfocado", score: 4 }
+        ],
+        leakTip: "La testosterona modula los receptores de dopamina; niveles bajos reducen la motivación.",
+        improveTip: "Estimular el eje dopamina-testosterona mediante logros progresivos.",
+        actionTip: "Completa tu tarea más exigente en los primeros 90 minutos del día."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Cómo calificarías tu libido o deseo sexual en los últimos 3 meses?",
+        options: [
+          { text: "Prácticamente nulo", score: 1 },
+          { text: "Notable disminución respecto a antes", score: 2 },
+          { text: "Moderado y estable", score: 3 },
+          { text: "Alto y saludable", score: 4 }
+        ],
+        leakTip: "Una caída sostenida de la libido es uno de los indicadores más directos de desajuste hormonal o estrés.",
+        improveTip: "Restaurar la vitalidad neuroendocrina y reducir factores inhibidores.",
+        actionTip: "Revisa tu descanso, reduce el estrés y asegura grasas saludables y zinc en tu dieta."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Experimentas irritabilidad, cambios bruscos de humor o ansiedad sin razón clara?",
+        options: [
+          { text: "Sí, casi todos los días", score: 1 },
+          { text: "Varios días a la semana", score: 2 },
+          { text: "Rara vez", score: 3 },
+          { text: "Me siento emocionalmente estable", score: 4 }
+        ],
+        leakTip: "El desequilibrio entre cortisol, estrógeno y testosterona afecta la estabilidad emocional.",
+        improveTip: "Regular el sistema nervioso y mejorar la resiliencia al estrés.",
+        actionTip: "Incorpora desconexión digital diaria y actividad física al aire libre."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Cómo es tu claridad mental y capacidad de concentración?",
+        options: [
+          { text: "Tengo 'niebla mental' frecuente", score: 1 },
+          { text: "Me distraigo con mucha facilidad", score: 2 },
+          { text: "Buena concentración en general", score: 3 },
+          { text: "Mente ágil, clara y enfocada", score: 4 }
+        ],
+        leakTip: "La niebla mental suele acompañar a la falta de sueño profundo y deficiencias de micronutrientes.",
+        improveTip: "Eliminar la fatiga cognitiva y mejorar el enfoque sostenido.",
+        actionTip: "Hidrátate con 500 ml de agua al despertar y trabaja en bloques de 50 minutos sin distracciones."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Con qué frecuencia te expones directamente a la luz solar (sin cristal de por medio)?",
+        options: [
+          { text: "Casi nunca (paso el día bajo techo)", score: 1 },
+          { text: "Menos de 10 minutos al día", score: 2 },
+          { text: "15 a 25 minutos varios días a la semana", score: 3 },
+          { text: "Más de 20-30 minutos diarios al aire libre", score: 4 }
+        ],
+        leakTip: "La falta de luz solar reduce la vitamina D, una prohormona esencial para sintetizar testosterona.",
+        improveTip: "Optimizar tus niveles naturales de Vitamina D3 mediante exposición solar.",
+        actionTip: "Toma 15 a 20 minutos de sol directo en brazos y rostro antes de las 11:00 AM."
+      },
+      {
+        category: "Energía y Ánimo",
+        question: "¿Sientes confianza y seguridad en ti mismo en situaciones sociales o competitivas?",
+        options: [
+          { text: "Me siento inseguro y evitatleakTip: "La postura, el estrés crónico y el agotamiento físico impactan tanto la psicología como la química hormonal.",
+          improveTip: "Fortalecer la respuesta positiva ante desafíos físicos y mentales.",
+          actionTip: "Mantén postura erguida y establece metas semanales medibles en tu entrenamiento."
+          },
+          
+          // PILAR 4: NUTRICIÓN Y HÁBITOS (7 preguntas)
+          {
+          category: "Nutrición y Hábitos",
+          question: "¿Consumes suficientes grasas saludables diariamente (huevos enteros, aguacate, aceite de oliva, frutos secos)?",
+          options: [
+          { text: "No, llevo una dieta muy baja en grasas", score: 1 },
+          { text: "Muy pocas veces a la semana", score: 2 },
+          { text: "Incluyo algunas fuentes casi a diario", score: 3 },
+          { text: "Sí, son parte esencial de mis comidas", score: 4 }
+          ],
+          leakTip: "El colesterol bueno y las grasas monoinsaturadas/saturadas son la materia prima para fabricar testosterona.",
+          improveTip: "Asegurar un aporte diario de grasas saludables (25%–35% de tus calorías).",
+          actionTip: "Incluye 2–3 huevos enteros, medio aguacate o 2 cucharadas de aceite de oliva extra virgen al día."
+          },
+          {
+          category: "Nutrición y Hábitos",
+          question: "¿Con qué frecuencia consumes alcohol?",
+          options: [
+          { text: "4 o más días a la semana / borracheras", score: 1 },
+          { text: "2 a 3 días por semana", score: 2 },
+          { text: "Ocasionalmente (1 vez cada 15 días)", score: 3 },
+          { text: "Nunca o casi nunca", score: 4 }
+          ],
+          leakTip: "El alcohol reduce la testosterona hasta por 24–48 horas y aumenta su conversión a estrógenos.",
+          improveTip: "Minimizar el impacto tóxico del alcohol sobre el eje hormonal y el hígado.",
+          actionTip: "Limita el alcohol a ocasiones puntuales y nunca bebas antes de dormir."
+          },
+          {
+          category: "Nutrición y Hábitos",
+          question: "¿Qué tanto azúcar añadido, refrescos y comida ultraprocesada consumes?",
+          options: [
+          { text: "Todos los días", score: 1 },
+          { text: "4 a 5 veces por semana", score: 2 },
+          { text: "1 a 2 veces por semana", score: 3 },
+          { text: "Rara vez, como comida real", score: 4 }
+          ],
+          leakTip: "Los picos frecuentes de azúcar e insulina provocan caídas temporales de testosterona.",
+          improveTip: "Reducir el consumo de azúcares refinados y ultraprocesados.",
+          actionTip: "Sustituye refrescos y dulces industriales por agua, frutas enteras y snacks naturales."
+          },
+          {
+          category: "Nutrición y Hábitos",
+          question: "¿Consumes alimentos ricos en Zinc y Magnesio (carnes magras, mariscos, semillas de calabaza, espinacas, cacao puro)?",
+          options: [
+          { text: "Casi nunca", score: 1 },
+          { text: "De vez en cuando", score: 2 },
+          { text: "Varios días a la semana", score: 3 },
+          { text: "Diariamente", score: 4 }
+          ],
+          leakTip: "El zinc y el magnesio son cofactores minerales indispensables para las enzimas que producen testosterona.",
+          improveTip: "Cubrir tus requerimientos diarios de Zinc y Magnesio.",
+          actionTip: "Añade un puñado de semillas de calabaza, carne roja magra o verduras de hoja verde cada día."
+          },
+          {
+          category: "Nutrición y Hábitos",
+          question: "¿Calientas comida en envases de plástico en el microondas o bebes de botellas plásticas expuestas al calor?",
+          options: [
+          { text: "Sí, todos los días", score: 1 },
+          { text: "Con frecuencia", score: 2 },
+          { text: "Rara vez", score: 3 },
+          { text: "Uso vidrio o acero inoxidable", score: 4 }
+          ],
+          leakTip: "Los plásticos calentados liberan disruptores endocrinos (BPA, ftalatos) que imitan estrógenos.",
+          improveTip: "Reducir la exposición diaria a disruptores endocrinos.",
+          actionTip: "Usa recipientes de vidrio o cerámica para calentar alimentos y botella de acero inoxidable."
+          },
+          {
+          category: "Nutrición y Hábitos",
+          question: "¿Cuál es tu consumo diario de proteína de alta calidad?",
+          options: [
+          { text: "Bajo (menos de 0.8g por kg de peso)", score: 1 },
+          { text: "Moderado-bajo (1g por kg)", score: 2 },
+          { text: "Adecuado (1.4g – 1.6g por kg)", score: 3 },
+          { text: "Óptimo (1.6g – 2.2g por kg)", score: 4 }
+          ],
+          leakTip: "Un déficit proteico eleva la globulina fijadora (SHBG), reduciendo la testosterona libre disponible.",
+          improveTip: "Alcanzar una ingesta óptima de proteínas completas en cada comida.",
+          actionTip: "Incluye una porción clara de proteína (huevos, pollo, pescado, carne, legumbres) en desayuno, almuerzo y cena."
+          },
+          {
+          category: "Nutrición y Hábitos",
+          question: "¿Fumas tabaco, vapeas o consumes nicotina?",
+          options: [
+          { text: "Sí, diariamente", score: 1 },
+          { text: "Ocasionalmente / Socialmente", score: 2 },
+          { text: "Lo dejé recientemente", score: 3 },
+          { text: "No fumo ni vapeo", score: 4 }
+          ],
+          leakTip: "El humo y los químicos del vapeo dañan el endotelio vascular y reducen la oxigenación tisular.",
+          improveTip: "Mantener tus vías respiratorias y sistema vascular libres de toxinas.",
+          actionTip: "Evita cualquier forma de combustión o vapeo para proteger tu circulación y rendimiento."
+          }
+          ];
+          
+          // =========================================================================
+          // 2. ESTADO DE LA APLICACIÓN
+          // =========================================================================
+          let questions = [...defaultQuestions];
+          let currentIndex = 0;
+          let userAnswers = new Array(questions.length).fill(null);
+          
+          // =========================================================================
+          // 3. NAVEGACIÓN DEL CUESTIONARIO
+          // =========================================================================
+          function startQuiz() {
+          currentIndex = 0;
+          userAnswers = new Array(questions.length).fill(null);
+          document.getElementById('total-q-num').textContent = questions.length;
+          document.getElementById('screen-welcome').classList.add('hidden');
+          document.getElementById('screen-results').classList.add('hidden');
+          document.getElementById('screen-quiz').classList.remove('hidden');
+          renderQuestion();
+          }
+          
+          function renderQuestion() {
+          const q = questions[currentIndex];
+          document.getElementById('quiz-category-badge').textContent = q.category;
+          document.getElementById('current-q-num').textContent = currentIndex + 1;
+          document.getElementById('question-text').textContent = q.question;
+          
+          const pct = ((currentIndex + 1) / questions.length) * 100;
+          document.getElementById('progress-bar').style.width = `${pct}%`;
+          
+          const container = document.getElementById('options-container');
+          container.innerHTML = '';
+          
+          q.options.forEach((opt, idx) => {
+          const isSelected = userAnswers[currentIndex] === idx;
+          const btn = document.createElement('button');
+          btn.className = `option-btn w-full text-left p-4 sm:p-5 rounded-2xl border border-slate-700/80 bg-slate-900/60 flex items-center justify-between gap-4 cursor-pointer ${isSelected ? 'selected' : ''}`;
+          btn.innerHTML = `
+          <span class="text-sm sm:text-base font-medium ${isSelected ? 'text-white' : 'text-slate-200'}">${opt.text}</span>
+          <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? 'border-sky-400 bg-sky-400 text-slate-950' : 'border-slate-600'}">
+          ${isSelected ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>' : ''}
+          </span>
+          `;
+          btn.onclick = () => selectOption(idx);
+          container.appendChild(btn);
+          });
+          
+          document.getElementById('btn-prev').disabled = currentIndex === 0;
+          document.getElementById('btn-next-label').textContent = currentIndex === questions.length - 1 ? 'Ver Resultados e IA' : 'Siguiente';
+          }
+          
+          function selectOption(optionIdx) {
+          userAnswers[currentIndex] = optionIdx;
+          renderQuestion();
+          
+          setTimeout(() => {
+          if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+          } else {
+          calculateResults();
+          }
+          }, 260);
+          }
+          
+          function prevQuestion() {
+          if (currentIndex > 0) {
+          currentIndex--;
+          renderQuestion();
+          }
+          }
+          
+          function nextQuestion() {
+          if (userAnswers[currentIndex] === null) {
+          alert("Por favor selecciona una opción antes de continuar.");
+          return;
+          }
+          if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+          } else {
+          calculateResults();
+          }
+          }
+          
+          function resetQuiz() {
+          document.getElementById('screen-results').classList.add('hidden');
+          document.getElementById('screen-welcome').classList.remove('hidden');
+          }
+          
+          // =========================================================================
+          // 4. CÁLCULO DE PUNTAJE Y RANGO ESTIMADO
+          // =========================================================================
+          function calculateResults() {
+          document.getElementById('screen-quiz').classList.add('hidden');
+          document.getElementById('screen-results').classList.remove('hidden');
+          
+          let totalPoints = 0;
+          const maxPoints = questions.length * 4;
+          const minPoints = questions.length * 1;
+          const categoryStats = {};
+          
+          questions.forEach((q, idx) => {
+          const chosenIdx = userAnswers[idx] !== null ? userAnswers[idx] : 0;
+          const score = q.options[chosenIdx].score;
+          totalPoints += score;
+          
+          if (!categoryStats[q.category]) {
+          categoryStats[q.category] = { earned: 0, max: 0 };
+          }
+          categoryStats[q.category].earned += score;
+          categoryStats[q.category].max += 4;
+          });
+          
+          const normalizedScore = Math.round(((totalPoints - minPoints) / (maxPoints - minPoints)) * 100);
+          
+          const ring = document.getElementById('score-ring');
+          const circumference = 326.72;
+          const offset = circumference - (normalizedScore / 100) * circumference;
+          setTimeout(() => {
+          ring.style.strokeDashoffset = offset;
+          }, 100);
+          
+          document.getElementById('final-score-num').textContent = normalizedScore;
+          
+          let tier = "";
+          let rangeText = "";
+          let desc = "";
+          let ringColor = "#38bdf8";
+          
+          if (normalizedScore >= 80) {
+          tier = "Entorno Hormonal Óptimo";
+          rangeText = "Estimación: 680 – 880 ng/dL";
+          desc = "Tus hábitos de sueño, entrenamiento de fuerza y nutrición crean un entorno ideal para mantener niveles altos de vitalidad y testosterona.";
+          ringColor = "#10b981";
+          } else if (normalizedScore >= 60) {
+          tier = "Rango Saludable / Intermedio";
+          rangeText = "Estimación: 480 – 679 ng/dL";
+          desc = "Tienes una base sólida, pero existen hábitos específicos donde estás perdiendo puntos importantes que limitan tu máximo potencial.";
+          ringColor = "#38bdf8";
+          } else if (normalizedScore >= 40) {
+          tier = "Rango Subóptimo / Fatiga";
+          rangeText = "Estimación: 320 – 479 ng/dL";
+          desc = "Varios factores de estilo de vida (sueño, estrés o sedentarismo) están frenando tu producción natural. Con ajustes puntuales puedes mejorar mucho.";
+          ringColor = "#f59e0b";
+          } else {
+          tier = "Alerta de Desgaste Hormonal";
+          rangeText = "Estimación: < 320 ng/dL";
+          desc = "Tus respuestas reflejan un alto desgaste físico o metabólico. Prioriza las recomendaciones de la IA y considera realizarte un perfil hormonal en sangre.";
+          ringColor = "#f43f5e";
+          }
+          
+          ring.style.stroke = ringColor;
+          document.getElementById('result-tier-badge').textContent = tier;
+          document.getElementById('result-title').textContent = rangeText;
+          document.getElementById('result-description').textContent = desc;
+          
+          const breakdownContainer = document.getElementById('category-breakdown');
+          breakdownContainer.innerHTML = '';
+          
+          Object.entries(categoryStats).forEach(([catName, stat]) => {
+          const catPct = Math.round((stat.earned / stat.max) * 100);
+          let barColor = "bg-sky-400";
+          if (catPct >= 75) barColor = "bg-emerald-400";
+          else if (catPct < 50) barColor = "bg-rose-400";
+          else if (catPct < 65) barColor = "bg-amber-400";
+          
+          breakdownContainer.innerHTML += `
+          <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-semibold text-white">${catName}</span>
+          <span class="text-xs font-bold text-slate-300">${catPct}%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full ${barColor} transition-all duration-700" style="width: ${catPct}%"></div>
+          </div>
+          </div>
+          `;
+          });
+          
+          runAiDiagnostic(false);
+          }
+          
+          // =========================================================================
+          // 5. AUDITORÍA IA: EN QUÉ ESTÁS PERDIENDO, QUÉ MEJORAR Y CÓMO
+          // =========================================================================
+          async function runAiDiagnostic(forceRefresh = false) {
+          const subtitleEl = document.getElementById('ai-diagnostic-subtitle');
+          const weakAnswers = [];
+          
+          questions.forEach((q, idx) => {
+          const chosenIdx = userAnswers[idx] !== null ? userAnswers[idx] : 0;
+          const opt = q.options[chosenIdx];
+          if (opt.score <= 2) {
+          weakAnswers.push({
+          category: q.category,
+          question: q.question,
+          answer: opt.text,
+          score: opt.score,
+          leakTip: q.leakTip || `Bajo rendimiento en: ${q.question}`,
+          improveTip: q.improveTip || `Optimizar el área de ${q.category}`,
+          actionTip: q.actionTip || `Aplica hábitos saludables consistentes en ${q.category}.`
+          });
+          }
+          });
+          
+          weakAnswers.sort((a, b) => a.score - b.score);
+          const apiKey = localStorage.getItem('gemini_api_key') || '';
+          
+          if (apiKey.trim().length > 10) {
+          subtitleEl.textContent = "Conectando con Gemini AI para auditar tus respuestas...";
+          try {
+          const prompt = `Actúa como un coach de rendimiento físico y salud hormonal. Analiza estas respuestas débiles de un usuario en su test de 30 preguntas:
+          ${JSON.stringify(weakAnswers.slice(0, 8))}
+          Responde ÚNICAMENTE en formato JSON válido con esta estructura exacta (sin markdown):
+          {
+          "losing": ["punto 1 en qué está perdiendo", "punto 2", "punto 3"],
+          "improve": ["punto 1 qué debe mejorar", "punto 2", "punto 3"],
+          "how": ["acción práctica paso a paso 1", "acción 2", "acción 3"]
+          }`;
+          
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+          })
+          });
+          
+          if (response.ok) {
+          const data = await response.json();
+          let rawText = data.candidates[0].content.parts[0].text;
+          rawText = rawText.replace(/```json|```/g, '').trim();
+          const parsed = JSON.parse(rawText);
+          
+          renderDiagnosticLists(parsed.losing, parsed.improve, parsed.how);
+          subtitleEl.textContent = "Diagnóstico generado en vivo por Google Gemini AI";
+          return;
+          }
+          } catch (err) {
+          console.warn("Fallo llamada a Gemini, usando motor heurístico local:", err);
+          }
+          }
+          
+          subtitleEl.textContent = "Auditoría completada por el Motor Heurístico Integrado";
+          
+          if (weakAnswers.length === 0) {
+          renderDiagnosticLists(
+          ["No tienes fugas críticas: obtuviste puntuación alta en las 30 preguntas."],
+          ["Mantener la consistencia semanal y evitar el exceso de estrés acumulado."],
+          ["Continúa con tu rutina de fuerza, 7.5–8h de sueño y realiza analíticas preventivas anuales."]
+          );
+          return;
+          }
+          
+          const topLeaks = weakAnswers.slice(0, 4);
+          const losingList = topLeaks.map(item => `<strong>[${item.category}]</strong> ${item.leakTip}`);
+          const improveList = topLeaks.map(item => item.improveTip);
+          const howList = topLeaks.map(item => item.actionTip);
+          
+          renderDiagnosticLists(losingList, improveList, howList);
+          }
+          
+          function renderDiagnosticLists(losingArr, improveArr, howArr) {
+          const formatList = (arr, bulletColor) => arr.map(text => `
+          <div class="flex items-start gap-2.5 bg-slate-900/60 p-3 rounded-xl border border-slate-800/80">
+          <span class="w-1.5 h-1.5 rounded-full ${bulletColor} mt-2 shrink-0"></span>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${text}</p>
+          </div>
+          `).join('');
+          
+          document.getElementById('ai-losing-content').innerHTML = formatList(losingArr, 'bg-rose-400');
+          document.getElementById('ai-improve-content').innerHTML = formatList(improveArr, 'bg-amber-400');
+          document.getElementById('ai-how-content').innerHTML = formatList(howArr, 'bg-emerald-400');
+          }
+          
+          // =========================================================================
+          // 6. MODAL DE CONFIGURACIÓN DE IA Y GENERACIÓN DE 30 PREGUNTAS NUEVAS
+          // =========================================================================
+          function openAiModal() {
+          const savedKey = localStorage.getItem('gemini_api_key') || '';
+          document.getElementById('gemini-api-key').value = savedKey;
+          document.getElementById('ai-modal').classList.remove('hidden');
+          }
+          
+          function closeAiModal() {
+          document.getElementById('ai-modal').classList.add('hidden');
+          }
+          
+          function saveApiKey() {
+          const key = document.getElementById('gemini-api-key').value.trim();
+          localStorage.setItem('gemini_api_key', key);
+          const status = document.getElementById('ai-modal-status');
+          status.textContent = key ? "API Key guardada correctamente en tu navegador." : "API Key borrada. Se usará el motor local.";
+          status.classList.remove('hidden');
+          }
+          
+          async function generateDynamicQuestions() {
+          const key = document.getElementById('gemini-api-key').value.trim();
+          localStorage.setItem('gemini_api_key', key);
+          const focus = document.getElementById('ai-focus-select').value;
+          const status = document.getElementById('ai-modal-status');
+          const btn = document.getElementById('btn-gen-questions');
+          
+          if (!key) {
+          status.textContent = "Para generar preguntas nuevas con IA, pega primero una API Key de Google Gemini. Si no tienes una, cierra este cuadro y usa las 30 preguntas integradas.";
+          status.classList.remove('hidden');
+          return;
+          }
+          
+          btn.disabled = true;
+          btn.textContent = "Generando 30 preguntas...";
+          status.textContent = "La IA está redactando 30 preguntas personalizadas sobre estilo de vida y testosterona...";
+          status.classList.remove('hidden');
+          
+          try {
+          const prompt = `Genera exactamente 30 preguntas de opción múltiple en español para evaluar hábitos relacionados con la testosterona natural, con enfoque: "${focus}".
+          Devuelve ÚNICAMENTE un array JSON válido (sin texto extra ni markdown) con 30 objetos, cada uno con:
+          {
+          "category": "Sueño y Recuperación" | "Entrenamiento y Físico" | "Energía y Ánimo" | "Nutrición y Hábitos",
+          "question": "texto de la pregunta
+          ",
+          "options": [
+          {"text": "opción mala", "score": 1},
+          {"text": "opción regular", "score": 2},
+          {"text": "opción buena", "score": 3},
+          {"text": "opción óptima", "score": 4}
+          ],
+          "leakTip": "por qué se pierde testosterona aquí",
+          "improveTip": "qué mejorar",
+          "actionTip": "acción práctica"
+          }`;
+          
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+          })
+          });
+          
+          if (!res.ok) throw new Error("Error en la respuesta de la API");
+          
+          const data = await res.json();
+          let text = data.candidates[0].content.parts[0].text;
+          text = text.replace(/```json|```/g, '').trim();
+          const generated = JSON.parse(text);
+          
+          if (Array.isArray(generated) && generated.length >= 10) {
+          questions = generated;
+          status.textContent = `¡Listo! Se generaron ${questions.length} preguntas nuevas con IA. Iniciando encuesta...`;
+          setTimeout(() => {
+          closeAiModal();
+          startQuiz();
+          }, 900);
+          } else {
+          throw new Error("Formato inesperado");
+          }
+          } catch (e) {
+          status.textContent = "No se pudo conectar con Gemini (verifica tu API Key). Se mantendrán las 30 preguntas calibradas.";
+          } finally {
+          btn.disabled = false;
+          btn.textContent = "Generar 30 Preguntas IA";
+          }
+          }
+          </script>
+          </body>
+          </html>
+          
